@@ -2,12 +2,68 @@ import { useEffect, useState } from "react";
 import api from "../../api/api";
 
 export default function UsuariosAdmin() {
+  const styles = {
+    card: {
+      background: "rgba(255, 255, 255, 0.07)",
+      borderRadius: "16px",
+      border: "1px solid rgba(112, 240, 195, 0.25)",
+      backdropFilter: "blur(12px)",
+      padding: "25px",
+      boxShadow: "0 8px 20px rgba(0,0,0,0.25)",
+      color: "white",
+      width: "100%",
+    },
+    input: {
+      background: "rgba(255,255,255,0.08)",
+      border: "1px solid rgba(255,255,255,0.15)",
+      color: "white",
+      padding: "10px",
+      borderRadius: "10px",
+      outline: "none",
+      width: "100%",
+    },
+    select: {
+      background: "rgba(255,255,255,0.08)",
+      border: "1px solid rgba(255,255,255,0.15)",
+      color: "white",
+      padding: "10px",
+      borderRadius: "10px",
+      width: "100%",
+    },
+    button: {
+      background: "#45f7b0",
+      border: "none",
+      padding: "10px 14px",
+      color: "#111",
+      borderRadius: "10px",
+      cursor: "pointer",
+      fontWeight: "600",
+      marginTop: "10px",
+    },
+    table: {
+      width: "100%",
+      borderCollapse: "collapse",
+      marginTop: "25px",
+    },
+    th: {
+      padding: "12px",
+      background: "rgba(255,255,255,0.12)",
+    },
+    td: {
+      padding: "10px",
+      textAlign: "center",
+      borderBottom: "1px solid rgba(255,255,255,0.06)",
+    },
+  };
+
   const [usuarios, setUsuarios] = useState([]);
-  const [error, setError] = useState("");
   const [form, setForm] = useState({
     username: "",
+    nombre: "",
+    apellido: "",
     email: "",
     role: "EMP",
+    password: "",
   });
 
   useEffect(() => {
@@ -15,100 +71,48 @@ export default function UsuariosAdmin() {
   }, []);
 
   const cargarUsuarios = async () => {
-    try {
-      const res = await api.get("accounts/users/");
-      setUsuarios(res.data);
-    } catch {
-      setError("No se pudieron cargar los usuarios");
-    }
+    const res = await api.get("accounts/users/");
+    setUsuarios(res.data);
   };
 
-  const handleChange = (e) => {
+  const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
-  };
 
   const crearUsuario = async (e) => {
     e.preventDefault();
-    setError("");
-
-    try {
-      await api.post("accounts/users/", form);
-      setForm({ username: "", email: "", role: "EMP" });
-      cargarUsuarios();
-    } catch {
-      setError("Error al crear usuario");
-    }
-  };
-
-  const eliminarUsuario = async (id) => {
-    if (!confirm("¿Eliminar usuario?")) return;
-
-    try {
-      await api.delete(`accounts/users/${id}/`);
-      cargarUsuarios();
-    } catch {
-      setError("No se pudo eliminar el usuario");
-    }
+    await api.post("accounts/users/", form);
+    setForm({
+      username: "",
+      nombre: "",
+      apellido: "",
+      email: "",
+      role: "EMP",
+      password: "",
+    });
+    cargarUsuarios();
   };
 
   return (
-    <div>
-      <h2>Gestión de Usuarios</h2>
+    <div style={styles.card}>
+      <h2 style={{ color: "#45f7b0" }}>Gestión de Usuarios</h2>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      <form
+        onSubmit={crearUsuario}
+        style={{ display: "grid", gap: 12, marginTop: 15 }}
+      >
+        <input style={styles.input} name="username" placeholder="Usuario" value={form.username} onChange={handleChange} required />
+        <input style={styles.input} name="nombre" placeholder="Nombre" value={form.nombre} onChange={handleChange} required />
+        <input style={styles.input} name="apellido" placeholder="Apellido" value={form.apellido} onChange={handleChange} required />
+        <input style={styles.input} name="email" placeholder="Email" value={form.email} onChange={handleChange} required />
 
-      {/* Crear usuario */}
-      <form onSubmit={crearUsuario}>
-        <input
-          name="username"
-          placeholder="Usuario"
-          value={form.username}
-          onChange={handleChange}
-          required
-        />
-        <input
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <select name="role" value={form.role} onChange={handleChange}>
+        <select style={styles.select} name="role" value={form.role} onChange={handleChange}>
           <option value="ADMIN">ADMIN</option>
           <option value="EMP">EMP</option>
         </select>
-        <button type="submit">Crear</button>
+
+        <input style={styles.input} type="password" name="password" placeholder="Contraseña" value={form.password} onChange={handleChange} required />
+        <button style={styles.button}>Crear usuario</button>
       </form>
-
-      <br />
-
-      {/* Listado */}
-      <table border="1" cellPadding="8">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Usuario</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {usuarios.map((u) => (
-            <tr key={u.id}>
-              <td>{u.id}</td>
-              <td>{u.username}</td>
-              <td>{u.email}</td>
-              <td>{u.role}</td>
-              <td>
-                <button onClick={() => eliminarUsuario(u.id)}>
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }
