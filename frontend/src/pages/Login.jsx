@@ -9,12 +9,11 @@ export default function Login() {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(""); // usuario o correo
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // 🎨 ESTILOS (NO TOCADOS)
   const styles = {
     page: {
       display: "flex",
@@ -55,40 +54,24 @@ export default function Login() {
       color: "#111",
       cursor: loading ? "not-allowed" : "pointer",
       fontWeight: "600",
-      letterSpacing: "0.3px",
       marginTop: "10px",
       opacity: loading ? 0.7 : 1,
     },
   };
 
-  // ✅ LÓGICA FUNCIONAL CORREGIDA
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (!username.trim() || !password.trim()) {
-      setError("Debes ingresar usuario y contraseña");
-      return;
-    }
-
     setLoading(true);
 
     try {
       const user = await login(username.trim(), password);
 
-      if (user.role === "ADMIN") {
-        navigate("/admin");
-      } else if (user.role === "EMP") {
-        navigate("/empleado");
-      } else {
-        setError("Rol no autorizado");
-      }
-    } catch (err) {
-      if (err.response?.status === 401) {
-        setError("Credenciales incorrectas");
-      } else {
-        setError("Error de conexión con el servidor");
-      }
+      if (user.role === "ADMIN") navigate("/admin");
+      else if (user.role === "EMP") navigate("/empleado");
+      else setError("Rol no autorizado");
+    } catch {
+      setError("Credenciales incorrectas");
     } finally {
       setLoading(false);
     }
@@ -97,20 +80,16 @@ export default function Login() {
   return (
     <div style={styles.page}>
       <div style={styles.card}>
-        <img
-          src={nuamLogo}
-          alt="NUAM"
-          style={{ width: "140px", marginBottom: "15px" }}
-        />
+        <img src={nuamLogo} alt="NUAM" style={{ width: 140, marginBottom: 15 }} />
 
-        <h2 style={{ marginBottom: "20px", color: "#B6FFE2" }}>
+        <h2 style={{ color: "#B6FFE2", marginBottom: 20 }}>
           Iniciar Sesión
         </h2>
 
         <form onSubmit={handleSubmit}>
           <input
             style={styles.input}
-            placeholder="Usuario"
+            placeholder="Usuario o correo"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             disabled={loading}
@@ -127,15 +106,13 @@ export default function Login() {
             required
           />
 
-          <button style={styles.button} type="submit" disabled={loading}>
+          <button type="submit" style={styles.button} disabled={loading}>
             {loading ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
 
         {error && (
-          <p style={{ color: "red", marginTop: "15px", fontSize: "14px" }}>
-            {error}
-          </p>
+          <p style={{ color: "#ff6b6b", marginTop: 15 }}>{error}</p>
         )}
       </div>
     </div>
